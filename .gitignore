@@ -1,0 +1,15 @@
+node_modules/
+web/node_modules/
+web/.svelte-kit/
+web/.vercel/
+web/build/
+.superpowers/
+.codebase-memory/
+.DS_Store
+.pnpm-store/
+.env
+.env.*
+!.env.example
+.codex/
+.cursor/
+.impeccable/

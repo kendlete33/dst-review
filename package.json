@@ -1,0 +1,18 @@
+{
+  "name": "dstask-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@9.15.9",
+  "type": "module",
+  "engines": { "node": "24.x" },
+  "scripts": {
+    "dev": "pnpm --filter dstask-web dev",
+    "build": "pnpm --filter dstask-web build",
+    "test": "pnpm --filter dstask-web test",
+    "web:dev": "pnpm --filter dstask-web dev",
+    "web:build": "pnpm --filter dstask-web build",
+    "web:check": "pnpm --filter dstask-web check",
+    "web:db:generate": "pnpm --filter dstask-web db:generate",
+    "web:db:migrate": "pnpm --filter dstask-web db:migrate"
+  }
+}

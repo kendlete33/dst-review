@@ -1,0 +1,1600 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>dst · Workout Tracker UI/UX Exploration</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    :root {
+      --bg-page: #0f1318;
+      --text-main: #f0f3f6;
+      --text-muted: #8b949e;
+      --border-page: #262c36;
+      --accent-color: #6366f1;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      padding-bottom: 60px;
+    }
+
+    /* Top banner */
+    .showcase-header {
+      padding: 32px 36px 24px;
+      border-bottom: 1px solid var(--border-page);
+      background: linear-gradient(180deg, #161b22 0%, #0f1318 100%);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.1);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      margin-bottom: 12px;
+    }
+    .showcase-header h1 {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.8px;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+    .showcase-header p {
+      color: var(--text-muted);
+      font-size: 14px;
+      max-width: 820px;
+    }
+
+    /* Controls bar */
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 36px;
+      border-bottom: 1px solid var(--border-page);
+      background: #12161f;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .view-toggles {
+      display: flex;
+      gap: 8px;
+      background: #1c222d;
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border-page);
+    }
+    .toggle-btn {
+      background: transparent;
+      border: 0;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .toggle-btn:hover { color: #fff; }
+    .toggle-btn.active {
+      background: var(--accent-color);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(99, 102, 241, 0.35);
+    }
+    .legend {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      gap: 16px;
+    }
+    .legend span { display: flex; align-items: center; gap: 6px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; }
+
+    /* Showcase Grid */
+    .mockup-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 28px;
+      padding: 32px 36px;
+      max-width: 1740px;
+      margin: 0 auto;
+    }
+    .mockup-grid.single-view {
+      grid-template-columns: minmax(0, 1020px);
+      justify-content: center;
+    }
+
+    .mockup-card {
+      display: flex;
+      flex-direction: column;
+      border-radius: 16px;
+      background: #141923;
+      border: 1px solid var(--border-page);
+      overflow: hidden;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .mockup-card:hover {
+      border-color: #3b4455;
+    }
+
+    /* Meta description card header */
+    .mockup-meta {
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border-page);
+      background: #171d27;
+    }
+    .mockup-meta-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .mockup-number {
+      font-size: 11px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .tag-archetype {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+    .mockup-meta h2 {
+      font-size: 17px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+    .mockup-meta p {
+      font-size: 12px;
+      color: #9aa4b2;
+      line-height: 1.45;
+    }
+    .feature-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .chip {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #212936;
+      color: #cbd5e1;
+    }
+
+    /* Device viewport container */
+    .viewport {
+      flex: 1;
+      min-height: 740px;
+      position: relative;
+      overflow-y: auto;
+    }
+
+    /* ========================================================
+       OPTION 1: KINETIC OBSIDIAN (High-Performance Athletic Dark)
+       ======================================================== */
+    .theme-kinetic {
+      --k-bg: #0b0d10;
+      --k-surface: #13171d;
+      --k-surface-alt: #1a1f28;
+      --k-border: #242b36;
+      --k-volt: #d6ff38;
+      --k-volt-glow: rgba(214, 255, 56, 0.25);
+      --k-text: #f3f5f8;
+      --k-muted: #7d8897;
+      --k-accent: #ff4d4d;
+      background-color: var(--k-bg);
+      color: var(--k-text);
+      font-family: 'Inter', sans-serif;
+    }
+
+    .theme-kinetic .k-nav {
+      height: 52px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--k-border);
+      background: #0f1217;
+    }
+    .theme-kinetic .k-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: 0.5px;
+      color: #fff;
+    }
+    .theme-kinetic .k-brand-badge {
+      background: var(--k-volt);
+      color: #000;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 3px;
+    }
+    .theme-kinetic .k-nav-links {
+      display: flex;
+      gap: 16px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--k-muted);
+    }
+    .theme-kinetic .k-nav-link.active {
+      color: var(--k-volt);
+    }
+
+    .theme-kinetic .k-content {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Kinetic Telemetry Strip */
+    .k-telemetry {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--k-surface);
+      border: 1px solid var(--k-border);
+      border-radius: 8px;
+      padding: 10px 14px;
+    }
+    .k-stat {
+      display: flex;
+      flex-direction: column;
+    }
+    .k-stat-label {
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--k-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .k-stat-val {
+      font-size: 15px;
+      font-weight: 700;
+      font-family: 'Chakra Petch', sans-serif;
+      color: #fff;
+    }
+    .k-stat-val span {
+      font-size: 10px;
+      color: var(--k-volt);
+      margin-left: 2px;
+    }
+
+    /* Kinetic Active Session banner */
+    .k-active-banner {
+      background: radial-gradient(circle at 85% 15%, rgba(214, 255, 56, 0.08) 0%, transparent 55%),
+                  linear-gradient(135deg, #18202b 0%, #10141a 100%);
+      border: 1px solid rgba(214, 255, 56, 0.28);
+      border-radius: 12px;
+      padding: 16px 18px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), 0 0 24px -4px rgba(214, 255, 56, 0.12);
+    }
+    .k-active-banner::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 15%;
+      right: 15%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--k-volt), transparent);
+      opacity: 0.75;
+    }
+    .k-active-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--k-volt);
+      background: rgba(214, 255, 56, 0.1);
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+    .k-pulse-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--k-volt);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--k-volt);
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+    .k-active-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      font-family: 'Chakra Petch', sans-serif;
+    }
+    .k-active-meta {
+      font-size: 11px;
+      color: var(--k-muted);
+      margin-top: 2px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .k-active-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .k-active-timer {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.5px;
+    }
+    .k-btn-resume {
+      background: var(--k-volt);
+      color: #0b0d10;
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding: 8px 18px;
+      border-radius: 6px;
+      border: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 0 14px var(--k-volt-glow);
+      transition: all 0.15s ease;
+    }
+    .k-btn-resume:hover {
+      background: #e2ff62;
+      transform: translateY(-1px);
+    }
+
+    /* Kinetic Quick Launch Grid */
+    .k-section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #fff;
+      font-family: 'Chakra Petch', sans-serif;
+    }
+    .k-section-title span {
+      font-size: 10px;
+      color: var(--k-muted);
+      font-family: 'JetBrains Mono', monospace;
+      text-transform: none;
+      cursor: pointer;
+    }
+    .k-section-title span:hover { color: var(--k-volt); }
+
+    .k-launch-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .k-launch-card {
+      background: var(--k-surface);
+      border: 1px solid var(--k-border);
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 110px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .k-launch-card:hover {
+      border-color: #3f4c60;
+      background: var(--k-surface-alt);
+    }
+    .k-launch-card.blank-card {
+      border-style: dashed;
+      border-color: #2e3848;
+    }
+    .k-launch-card.blank-card:hover {
+      border-color: var(--k-volt);
+    }
+    .k-card-tag {
+      font-size: 9px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--k-volt);
+      text-transform: uppercase;
+    }
+    .k-card-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      font-family: 'Chakra Petch', sans-serif;
+      margin-top: 4px;
+    }
+    .k-card-sub {
+      font-size: 10px;
+      color: var(--k-muted);
+      margin-top: 2px;
+    }
+    .k-card-action {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--k-text);
+    }
+    .k-card-icon {
+      font-size: 12px;
+      color: var(--k-volt);
+    }
+
+    /* Kinetic Recent Feed */
+    .k-recent-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .k-recent-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--k-surface);
+      border: 1px solid var(--k-border);
+      border-radius: 8px;
+      padding: 10px 14px;
+    }
+    .k-recent-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .k-recent-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      background: #1c222c;
+      color: var(--k-muted);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+    }
+    .k-recent-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: #fff;
+    }
+    .k-recent-date {
+      font-size: 10px;
+      color: var(--k-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .k-recent-stat {
+      text-align: right;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .k-recent-stat-num {
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .k-recent-stat-sub {
+      font-size: 9px;
+      color: var(--k-muted);
+    }
+
+    /* ========================================================
+       OPTION 2: WARM EDITORIAL / CHALK & INK (Nordic Logbook)
+       ======================================================== */
+    .theme-editorial {
+      --e-bg: #f8f6f0;
+      --e-card: #ffffff;
+      --e-ink: #1b1917;
+      --e-muted: #78716c;
+      --e-line: #e7e2d7;
+      --e-terracotta: #b44322;
+      --e-olive: #435e4e;
+      --e-sand: #f0ece1;
+      background-color: var(--e-bg);
+      color: var(--e-ink);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .theme-editorial .e-nav {
+      height: 60px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--e-line);
+      background: #faf8f3;
+    }
+    .theme-editorial .e-brand {
+      font-family: 'Fraunces', serif;
+      font-size: 20px;
+      font-weight: 600;
+      font-style: italic;
+      color: var(--e-ink);
+      letter-spacing: -0.3px;
+    }
+    .theme-editorial .e-nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--e-muted);
+    }
+    .theme-editorial .e-nav-link.active {
+      color: var(--e-ink);
+      font-weight: 700;
+      border-bottom: 2px solid var(--e-terracotta);
+      padding-bottom: 2px;
+    }
+    .theme-editorial .e-start-pill {
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--e-sand);
+      color: var(--e-ink);
+      padding: 5px 12px;
+      border-radius: 99px;
+      border: 1px solid var(--e-line);
+    }
+
+    .theme-editorial .e-content {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    /* Editorial Header */
+    .e-hero {
+      border-bottom: 1px solid var(--e-line);
+      padding-bottom: 16px;
+    }
+    .e-chapter-tag {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--e-terracotta);
+      margin-bottom: 4px;
+    }
+    .e-hero h2 {
+      font-family: 'Fraunces', serif;
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.5px;
+      color: var(--e-ink);
+      line-height: 1.2;
+    }
+    .e-hero p {
+      font-size: 12px;
+      color: var(--e-muted);
+      margin-top: 4px;
+    }
+
+    /* Editorial Active Card (Logbook Sheet) */
+    .e-log-sheet {
+      background: var(--e-card);
+      border: 1px solid var(--e-line);
+      border-radius: 8px;
+      padding: 18px 20px;
+      box-shadow: 0 4px 12px rgba(27, 25, 23, 0.04);
+      position: relative;
+    }
+    .e-log-sheet::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 20px;
+      right: 20px;
+      height: 3px;
+      background: var(--e-terracotta);
+      border-radius: 2px 2px 0 0;
+    }
+    .e-log-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+    .e-entry-meta {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--e-muted);
+      font-weight: 600;
+    }
+    .e-status-pill {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--e-olive);
+      background: #eaf1eb;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+    .e-log-title {
+      font-family: 'Fraunces', serif;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--e-ink);
+    }
+    .e-log-sub {
+      font-size: 11px;
+      color: var(--e-muted);
+      margin-top: 3px;
+    }
+    .e-log-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--e-line);
+    }
+    .e-log-time {
+      font-size: 12px;
+      color: var(--e-ink);
+      font-weight: 600;
+    }
+    .e-btn-terracotta {
+      background: var(--e-terracotta);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 6px;
+      border: 0;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+    .e-btn-terracotta:hover { opacity: 0.9; }
+
+    /* Editorial Action Split */
+    .e-split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .e-action-card {
+      background: var(--e-card);
+      border: 1px solid var(--e-line);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 130px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .e-action-card:hover {
+      border-color: #c4b9a8;
+    }
+    .e-action-card.lead {
+      background: #faf7f2;
+      border-color: #ded6c7;
+    }
+    .e-action-num {
+      font-family: 'Fraunces', serif;
+      font-size: 13px;
+      font-style: italic;
+      color: var(--e-muted);
+    }
+    .e-action-card h3 {
+      font-family: 'Fraunces', serif;
+      font-size: 15px;
+      font-weight: 600;
+      margin-top: 6px;
+      color: var(--e-ink);
+    }
+    .e-action-card p {
+      font-size: 11px;
+      color: var(--e-muted);
+      line-height: 1.4;
+      margin-top: 4px;
+    }
+    .e-action-footer {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--e-terracotta);
+      margin-top: 12px;
+    }
+
+    /* Editorial Log Archive */
+    .e-archive-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid var(--e-line);
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+    .e-archive-header h4 {
+      font-family: 'Fraunces', serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--e-ink);
+    }
+    .e-archive-header a {
+      font-size: 11px;
+      color: var(--e-muted);
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    .e-ledger-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--e-sand);
+      font-size: 12px;
+    }
+    .e-ledger-title {
+      font-weight: 600;
+      color: var(--e-ink);
+    }
+    .e-ledger-date {
+      font-size: 10px;
+      color: var(--e-muted);
+    }
+    .e-ledger-badge {
+      font-size: 10px;
+      color: var(--e-olive);
+      font-weight: 600;
+    }
+
+    /* ========================================================
+       OPTION 3: TACTILE BENTO / NEOMORPHIC SLATE (Linear/Apple Fitness)
+       ======================================================== */
+    .theme-bento {
+      --b-bg: #f1f4f9;
+      --b-card: #ffffff;
+      --b-indigo: #4f46e5;
+      --b-indigo-light: #eef2ff;
+      --b-indigo-hover: #4338ca;
+      --b-ink: #0f172a;
+      --b-muted: #64748b;
+      --b-border: #e2e8f0;
+      --b-emerald: #059669;
+      --b-shadow: 0 4px 14px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+      background-color: var(--b-bg);
+      color: var(--b-ink);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .theme-bento .b-nav {
+      height: 56px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--b-border);
+      background: #ffffff;
+    }
+    .theme-bento .b-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.4px;
+      color: var(--b-ink);
+    }
+    .theme-bento .b-icon-logo {
+      width: 26px;
+      height: 26px;
+      background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 13px;
+    }
+    .theme-bento .b-nav-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f8fafc;
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--b-border);
+    }
+    .theme-bento .b-nav-item {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      color: var(--b-muted);
+      cursor: pointer;
+    }
+    .theme-bento .b-nav-item.active {
+      background: #ffffff;
+      color: var(--b-indigo);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+
+    .theme-bento .b-content {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Bento Hero Block */
+    .b-hero-card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 18px;
+      border: 1px solid var(--b-border);
+      box-shadow: var(--b-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+    .b-hero-card::after {
+      content: "";
+      position: absolute;
+      top: -40px;
+      right: -40px;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.12) 0%, rgba(255,255,255,0) 70%);
+      pointer-events: none;
+    }
+    .b-hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .b-status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ecfdf5;
+      color: #065f46;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 99px;
+      border: 1px solid #a7f3d0;
+    }
+    .b-status-live {
+      width: 6px;
+      height: 6px;
+      background: #10b981;
+      border-radius: 50%;
+    }
+    .b-hero-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      color: var(--b-ink);
+    }
+    .b-hero-sub {
+      font-size: 12px;
+      color: var(--b-muted);
+      margin-top: 2px;
+    }
+    .b-hero-details {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 10px 14px;
+      border: 1px solid #edf2f7;
+    }
+    .b-timer-box {
+      display: flex;
+      flex-direction: column;
+    }
+    .b-timer-label {
+      font-size: 9px;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--b-muted);
+    }
+    .b-timer-digits {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--b-ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .b-btn-primary {
+      background: var(--b-indigo);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: 0;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.3);
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .b-btn-primary:hover {
+      background: var(--b-indigo-hover);
+      transform: translateY(-1px);
+    }
+
+    /* Bento 2x2 Grid */
+    .b-grid-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .b-tile {
+      background: #ffffff;
+      border: 1px solid var(--b-border);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: var(--b-shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 116px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .b-tile:hover {
+      transform: translateY(-2px);
+      border-color: #cbd5e1;
+    }
+    .b-tile-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+    .b-tile-icon.blue { background: #eff6ff; color: #2563eb; }
+    .b-tile-icon.purple { background: #faf5ff; color: #9333ea; }
+    .b-tile-icon.emerald { background: #ecfdf5; color: #059669; }
+
+    .b-tile-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--b-ink);
+    }
+    .b-tile-desc {
+      font-size: 10px;
+      color: var(--b-muted);
+      line-height: 1.35;
+      margin-top: 2px;
+    }
+    .b-tile-action {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--b-indigo);
+    }
+
+    /* Bento Recent Sessions */
+    .b-recent-card {
+      background: #ffffff;
+      border-radius: 12px;
+      border: 1px solid var(--b-border);
+      padding: 14px;
+      box-shadow: var(--b-shadow);
+    }
+    .b-recent-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .b-recent-head h4 {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--b-ink);
+    }
+    .b-recent-head a {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--b-indigo);
+      text-decoration: none;
+    }
+    .b-history-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      background: #f8fafc;
+      border-radius: 8px;
+      border: 1px solid #f1f5f9;
+      margin-bottom: 6px;
+    }
+    .b-history-pill:last-child { margin-bottom: 0; }
+    .b-hist-info { display: flex; flex-direction: column; }
+    .b-hist-name { font-size: 11px; font-weight: 700; color: var(--b-ink); }
+    .b-hist-meta { font-size: 9px; color: var(--b-muted); }
+    .b-hist-badge {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 6px;
+      background: #e2e8f0;
+      color: #334155;
+      border-radius: 4px;
+    }
+
+    /* Comparative matrix drawer / footer */
+    .comparison-section {
+      max-width: 1740px;
+      margin: 40px auto 0;
+      padding: 0 36px;
+    }
+    .matrix-card {
+      background: #141923;
+      border: 1px solid var(--border-page);
+      border-radius: 14px;
+      padding: 24px 28px;
+    }
+    .matrix-card h3 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #fff;
+    }
+    .matrix-card p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .matrix-table th {
+      text-align: left;
+      padding: 10px 14px;
+      background: #1b222f;
+      color: #e2e8f0;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border-page);
+    }
+    .matrix-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      color: #cbd5e1;
+      vertical-align: top;
+    }
+    .matrix-table tr:last-child td { border-bottom: 0; }
+    .matrix-table td strong { color: #fff; }
+
+    @media (max-width: 1280px) {
+      .mockup-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Hero Header -->
+  <header class="showcase-header">
+    <div class="badge">Design Exploration · dst Workout Tracker</div>
+    <h1>Workout Hub: 3 Distinct UI/UX Archetypes</h1>
+    <p>
+      Exploring three completely different visual personalities, spatial hierarchies, and information architectures to replace the flat document layout with purpose-built gym experiences.
+    </p>
+  </header>
+
+  <!-- Sticky Viewport Switcher -->
+  <div class="controls-bar">
+    <div class="view-toggles">
+      <button class="toggle-btn active" onclick="setView('all')">Compare All (3-Up)</button>
+      <button class="toggle-btn" onclick="setView('kinetic')">01 · Kinetic Obsidian</button>
+      <button class="toggle-btn" onclick="setView('editorial')">02 · Nordic Logbook</button>
+      <button class="toggle-btn" onclick="setView('bento')">03 · Bento Utility</button>
+    </div>
+    <div class="legend">
+      <span><span class="dot" style="background: #d6ff38;"></span> Athletic Dark</span>
+      <span><span class="dot" style="background: #b44322;"></span> Editorial Warm</span>
+      <span><span class="dot" style="background: #4f46e5;"></span> Bento Modern</span>
+    </div>
+  </div>
+
+  <!-- Main Showcase Grid -->
+  <main class="mockup-grid" id="mainGrid">
+
+    <!-- ==========================================
+         DIRECTION 1: KINETIC OBSIDIAN
+         ========================================== -->
+    <article class="mockup-card" id="card-kinetic">
+      <div class="mockup-meta">
+        <div class="mockup-meta-top">
+          <span class="mockup-number">Option 01</span>
+          <span class="tag-archetype" style="background: rgba(214, 255, 56, 0.15); color: #d6ff38;">Performance Pro</span>
+        </div>
+        <h2>Kinetic Obsidian</h2>
+        <p>A high-contrast, distraction-free gym HUD built for dimly-lit weight rooms, fast thumb taps, and athletic telemetry.</p>
+        <div class="feature-chips">
+          <span class="chip">Onyx & Volt #D6FF38</span>
+          <span class="chip">Chakra Petch & JetBrains Mono</span>
+          <span class="chip">High-impact telemetry</span>
+        </div>
+      </div>
+
+      <div class="viewport theme-kinetic">
+        <!-- Mock Nav -->
+        <nav class="k-nav">
+          <div class="k-brand">
+            <span class="k-brand-badge">DST</span>
+            <span>WORKOUTS</span>
+          </div>
+          <div class="k-nav-links">
+            <span class="k-nav-link active">Hub</span>
+            <span class="k-nav-link">History</span>
+            <span class="k-nav-link">Splits</span>
+            <span class="k-nav-link">Catalog</span>
+          </div>
+        </nav>
+
+        <div class="k-content">
+          <!-- Athletic telemetry bar -->
+          <div class="k-telemetry">
+            <div class="k-stat">
+              <span class="k-stat-label">Weekly Streak</span>
+              <span class="k-stat-val">3 <span>DAYS</span></span>
+            </div>
+            <div class="k-stat">
+              <span class="k-stat-label">Total Vol</span>
+              <span class="k-stat-val">18.4 <span>T</span></span>
+            </div>
+            <div class="k-stat">
+              <span class="k-stat-label">Rest Status</span>
+              <span class="k-stat-val">42 <span>HRS</span></span>
+            </div>
+          </div>
+
+          <!-- Active in-progress session with high contrast -->
+          <div class="k-active-banner">
+            <div class="k-active-pill">
+              <span class="k-pulse-dot"></span>
+              SESSION IN PROGRESS
+            </div>
+            <div class="k-active-title">Upper Body Power A</div>
+            <div class="k-active-meta">Started 20:51 GMT · 0 of 6 exercises logged</div>
+
+            <div class="k-active-footer">
+              <div>
+                <div style="font-size: 9px; color: var(--k-muted); text-transform: uppercase;">Elapsed Time</div>
+                <div class="k-active-timer">00:14:28</div>
+              </div>
+              <button class="k-btn-resume">
+                <span>Resume Workout</span>
+                <span style="font-size: 14px;">▶</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick start options -->
+          <div class="k-section-title">
+            <span>Quick Launch</span>
+            <span>Browse all templates →</span>
+          </div>
+
+          <div class="k-launch-grid">
+            <div class="k-launch-card blank-card">
+              <div>
+                <span class="k-card-tag">Empty slate</span>
+                <div class="k-card-name">Blank Session</div>
+                <div class="k-card-sub">Build freestyle as you train</div>
+              </div>
+              <div class="k-card-action">
+                <span>Start empty</span>
+                <span class="k-card-icon">+</span>
+              </div>
+            </div>
+
+            <div class="k-launch-card">
+              <div>
+                <span class="k-card-tag">Push Day</span>
+                <div class="k-card-name">Chest & Delts</div>
+                <div class="k-card-sub">5 exercises · ~50 min</div>
+              </div>
+              <div class="k-card-action">
+                <span>Load split</span>
+                <span class="k-card-icon">⚡</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent sessions telemetry -->
+          <div class="k-section-title">
+            <span>Recent Logs</span>
+            <span>View all 24 logs</span>
+          </div>
+
+          <div class="k-recent-list">
+            <div class="k-recent-item">
+              <div class="k-recent-left">
+                <div class="k-recent-badge">🏋️</div>
+                <div>
+                  <div class="k-recent-name">Legs & Posterior Chain</div>
+                  <div class="k-recent-date">Yesterday · 58 mins</div>
+                </div>
+              </div>
+              <div class="k-recent-stat">
+                <div class="k-recent-stat-num">9,420 kg</div>
+                <div class="k-recent-stat-sub">16 sets completed</div>
+              </div>
+            </div>
+
+            <div class="k-recent-item">
+              <div class="k-recent-left">
+                <div class="k-recent-badge">💪</div>
+                <div>
+                  <div class="k-recent-name">Pull Day B (Hypertrophy)</div>
+                  <div class="k-recent-date">29 Oct · 46 mins</div>
+                </div>
+              </div>
+              <div class="k-recent-stat">
+                <div class="k-recent-stat-num">7,850 kg</div>
+                <div class="k-recent-stat-sub">14 sets completed</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </article>
+
+
+    <!-- ==========================================
+         DIRECTION 2: NORDIC LOGBOOK (Warm Editorial)
+         ========================================== -->
+    <article class="mockup-card" id="card-editorial">
+      <div class="mockup-meta">
+        <div class="mockup-meta-top">
+          <span class="mockup-number">Option 02</span>
+          <span class="tag-archetype" style="background: rgba(180, 67, 34, 0.15); color: #b44322;">Warm Editorial</span>
+        </div>
+        <h2>Nordic Logbook</h2>
+        <p>A tactile, deliberate training journal inspired by Scandinavian print and physical moleskine training diaries.</p>
+        <div class="feature-chips">
+          <span class="chip">Warm Chalk & Terracotta</span>
+          <span class="chip">Fraunces Serif + Jakarta</span>
+          <span class="chip">Refined Chapter Structure</span>
+        </div>
+      </div>
+
+      <div class="viewport theme-editorial">
+        <!-- Mock Nav -->
+        <nav class="e-nav">
+          <div class="e-brand">dst / workouts.</div>
+          <div class="e-nav-links">
+            <span class="e-nav-link active">Journal</span>
+            <span class="e-nav-link">Templates</span>
+            <span class="e-nav-link">Index</span>
+            <span class="e-start-pill">New entry +</span>
+          </div>
+        </nav>
+
+        <div class="e-content">
+          <div class="e-hero">
+            <div class="e-chapter-tag">Vol. 04 · Physical Training</div>
+            <h2>Daily Training Log</h2>
+            <p>Documenting intensity, movement patterns, and recovery cadence.</p>
+          </div>
+
+          <!-- Active Session as Logbook entry -->
+          <div class="e-log-sheet">
+            <div class="e-log-top">
+              <span class="e-entry-meta">Entry #128 · Ongoing</span>
+              <span class="e-status-pill">Active on floor</span>
+            </div>
+            <div class="e-log-title">Sunday Evening Session</div>
+            <div class="e-log-sub">Initiated at 20:51 GMT · Ready for exercise input</div>
+            
+            <div class="e-log-row">
+              <span class="e-log-time">⏱ Elapsed: 14m</span>
+              <button class="e-btn-terracotta">Resume Session →</button>
+            </div>
+          </div>
+
+          <!-- Action Split: Blank vs Routine -->
+          <div class="e-split-grid">
+            <div class="e-action-card lead">
+              <div>
+                <span class="e-action-num">01 · Freestyle</span>
+                <h3>Blank Slate</h3>
+                <p>Formulate your session spontaneously as you warm up.</p>
+              </div>
+              <div class="e-action-footer">
+                <span>Open blank ledger</span>
+                <span>→</span>
+              </div>
+            </div>
+
+            <div class="e-action-card">
+              <div>
+                <span class="e-action-num">02 · Curated</span>
+                <h3>From Template</h3>
+                <p>Deploy a pre-structured movement blueprint with prescribed sets.</p>
+              </div>
+              <div class="e-action-footer">
+                <span>Select template</span>
+                <span>→</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ledger Table -->
+          <div>
+            <div class="e-archive-header">
+              <h4>Recent Training Entries</h4>
+              <a>Full ledger</a>
+            </div>
+
+            <div class="e-ledger-row">
+              <div>
+                <div class="e-ledger-title">Heavy Posterior Split</div>
+                <div class="e-ledger-date">Oct 30 · 5 movements recorded</div>
+              </div>
+              <div class="e-ledger-badge">Completed ✓</div>
+            </div>
+
+            <div class="e-ledger-row">
+              <div>
+                <div class="e-ledger-title">Shoulders & Upper Back</div>
+                <div class="e-ledger-date">Oct 28 · 6 movements recorded</div>
+              </div>
+              <div class="e-ledger-badge">Completed ✓</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </article>
+
+
+    <!-- ==========================================
+         DIRECTION 3: BENTO UTILITY (Modern iOS / Linear)
+         ========================================== -->
+    <article class="mockup-card" id="card-bento">
+      <div class="mockup-meta">
+        <div class="mockup-meta-top">
+          <span class="mockup-number">Option 03</span>
+          <span class="tag-archetype" style="background: rgba(79, 70, 229, 0.15); color: #6366f1;">Tactile Bento</span>
+        </div>
+        <h2>Bento Utility</h2>
+        <p>A crisp, modular card grid with instant touch targets, status pills, and high-velocity workflow switching.</p>
+        <div class="feature-chips">
+          <span class="chip">Porcelain & Electric Indigo</span>
+          <span class="chip">Plus Jakarta Sans 800</span>
+          <span class="chip">Multi-tier Action Grid</span>
+        </div>
+      </div>
+
+      <div class="viewport theme-bento">
+        <!-- Mock Nav -->
+        <nav class="b-nav">
+          <div class="b-brand">
+            <div class="b-icon-logo">⚡</div>
+            <span>dst.workout</span>
+          </div>
+          <div class="b-nav-pills">
+            <span class="b-nav-item active">Overview</span>
+            <span class="b-nav-item">History</span>
+            <span class="b-nav-item">Templates</span>
+          </div>
+        </nav>
+
+        <div class="b-content">
+          <!-- Hero Active Workout Bento Box -->
+          <div class="b-hero-card">
+            <div class="b-hero-top">
+              <div>
+                <div class="b-status-chip">
+                  <span class="b-status-live"></span>
+                  Active Session
+                </div>
+                <div class="b-hero-title" style="margin-top: 6px;">Sunday Push Session</div>
+                <div class="b-hero-sub">Started 20:51 GMT · 0 exercises added</div>
+              </div>
+            </div>
+
+            <div class="b-hero-details">
+              <div class="b-timer-box">
+                <span class="b-timer-label">Duration</span>
+                <span class="b-timer-digits">14m 28s</span>
+              </div>
+              <button class="b-btn-primary">
+                <span>Resume Workout</span>
+                <span>→</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 2x2 Bento Action Grid -->
+          <div class="b-grid-2x2">
+            <div class="b-tile">
+              <div>
+                <div class="b-tile-icon blue">＋</div>
+                <div class="b-tile-title">Blank Workout</div>
+                <div class="b-tile-desc">Start from scratch with empty sets and live rep logging.</div>
+              </div>
+              <div class="b-tile-action">
+                <span>Quick Start</span>
+                <span>↗</span>
+              </div>
+            </div>
+
+            <div class="b-tile">
+              <div>
+                <div class="b-tile-icon purple">📑</div>
+                <div class="b-tile-title">From Template</div>
+                <div class="b-tile-desc">Load your saved 4-day split or create a new routine.</div>
+              </div>
+              <div class="b-tile-action">
+                <span>Choose routine</span>
+                <span>↗</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Sessions Bento Card -->
+          <div class="b-recent-card">
+            <div class="b-recent-head">
+              <h4>Recent Workouts</h4>
+              <a href="#">History & Analytics →</a>
+            </div>
+
+            <div class="b-history-pill">
+              <div class="b-hist-info">
+                <span class="b-hist-name">Upper Body Hypertrophy</span>
+                <span class="b-hist-meta">31 Oct · 52 mins · 5 exercises</span>
+              </div>
+              <span class="b-hist-badge">PR Set</span>
+            </div>
+
+            <div class="b-history-pill">
+              <div class="b-hist-info">
+                <span class="b-hist-name">Squat & Calves Focus</span>
+                <span class="b-hist-meta">28 Oct · 44 mins · 4 exercises</span>
+              </div>
+              <span class="b-hist-badge">12.5 T Vol</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </article>
+
+  </main>
+
+  <!-- Detailed UX & Design Matrix -->
+  <section class="comparison-section">
+    <div class="matrix-card">
+      <h3>Design System & UX Comparison Matrix</h3>
+      <p>How each direction tackles gym ergonomics, visual weight, font pairing, and user context.</p>
+
+      <table class="matrix-table">
+        <thead>
+          <tr>
+            <th style="width: 18%;">Dimension</th>
+            <th style="width: 27%; color: #d6ff38;">01 · Kinetic Obsidian</th>
+            <th style="width: 27%; color: #e07a5f;">02 · Nordic Logbook</th>
+            <th style="width: 28%; color: #818cf8;">03 · Bento Utility</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Atmosphere & Metaphor</strong></td>
+            <td>High-performance athletic telemetry HUD (Garmin, Whoop, Nike Pro). Built for dark gyms.</td>
+            <td>Physical moleskine journal, editorial publication, Scandinavian bespoke typography.</td>
+            <td>Modular modern productivity tool (Linear, Apple Fitness, modern SvelteKit dashboard).</td>
+          </tr>
+          <tr>
+            <td><strong>Color Scheme</strong></td>
+            <td>Deep onyx slate (`#0B0D10`), neon volt yellow (`#D6FF38`), crisp white, cool slate borders.</td>
+            <td>Warm bone/chalk (`#F8F6F0`), terracotta clay (`#B44322`), deep olive, warm ink (`#1B1917`).</td>
+            <td>Clean porcelain grey (`#F1F4F9`), white cards, electric indigo (`#4F46E5`), emerald badges.</td>
+          </tr>
+          <tr>
+            <td><strong>Typography</strong></td>
+            <td><strong>Chakra Petch</strong> (athletic/condensed headers) + <strong>JetBrains Mono</strong> (telemetry/timer) + <strong>Inter</strong>.</td>
+            <td><strong>Fraunces</strong> (expressive optical serif) + <strong>Plus Jakarta Sans</strong> (high-clarity modern body).</td>
+            <td><strong>Plus Jakarta Sans</strong> (heavy 800 weights for tight titles) + clean system tabular numerics.</td>
+          </tr>
+          <tr>
+            <td><strong>Information Hierarchy</strong></td>
+            <td><strong>Telemetry & status first:</strong> Glanceable stats (streak, rest, volume) + pulsing active card + quick-start blocks.</td>
+            <td><strong>Chronological journal:</strong> Active workout is "Today's Entry", clear distinction between spontaneous & structured sessions.</td>
+            <td><strong>Modular Bento Grid:</strong> Multi-functional tiles, rounded cards, tactile touch targets with micro-action badges.</td>
+          </tr>
+          <tr>
+            <td><strong>Gym Ergonomics</strong></td>
+            <td>Optimized for high glare, sweaty hands, dim lighting, high contrast color coding.</td>
+            <td>Optimized for mindful, deliberate desk planning or calm personal gym logging.</td>
+            <td>Optimized for responsive web app agility, fast one-tap navigation, clean modern desktop/tablet.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <script>
+    function setView(view) {
+      const grid = document.getElementById('mainGrid');
+      const cards = {
+        kinetic: document.getElementById('card-kinetic'),
+        editorial: document.getElementById('card-editorial'),
+        bento: document.getElementById('card-bento')
+      };
+      const buttons = document.querySelectorAll('.toggle-btn');
+      
+      buttons.forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+
+      if (view === 'all') {
+        grid.classList.remove('single-view');
+        Object.values(cards).forEach(c => c.style.display = 'flex');
+      } else {
+        grid.classList.add('single-view');
+        Object.entries(cards).forEach(([key, card]) => {
+          card.style.display = key === view ? 'flex' : 'none';
+        });
+      }
+    }
+  </script>
+
+</body>
+</html>
