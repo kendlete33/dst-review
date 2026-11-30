@@ -2,19 +2,10 @@ import type { Auth } from 'better-auth';
 import type { Pool as PgPool } from 'pg';
 import { env } from '$env/dynamic/private';
 import { getWorkoutOrigin } from '$lib/host-routing';
+import { isEmailAllowed, parseAllowedEmails } from '$lib/server/allowed-emails';
 
 const authInstances = new Map<string, Promise<Auth<any>>>();
 let pool: PgPool | undefined;
-
-// Comma-separated Google account emails allowed to sign in, e.g. ALLOWED_EMAILS=you@example.com,partner@example.com
-function getAllowedEmails(): Set<string> {
-	return new Set(
-		(env.ALLOWED_EMAILS ?? '')
-			.split(',')
-			.map((email) => email.trim().toLowerCase())
-			.filter(Boolean)
-	);
-}
 
 export function getAllowedAppOrigins(): string[] {
 	const configured = new URL(env.BETTER_AUTH_URL || 'http://localhost:5173');
@@ -69,7 +60,7 @@ async function createAuth(baseURL: string): Promise<Auth<any>> {
 		user: {
 			validateUserInfo: ({ user, source }) => {
 				if (source.oauth?.providerId !== 'google') return;
-				if (!user.email || !getAllowedEmails().has(user.email.trim().toLowerCase())) {
+				if (!isEmailAllowed(user.email, parseAllowedEmails(env.ALLOWED_EMAILS))) {
 					return {
 						error: 'email_not_allowed',
 						errorDescription: 'This Google account is not allowed to access Dstask.'
